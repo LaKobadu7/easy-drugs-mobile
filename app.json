@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "EASY-DRUGS",
+    "slug": "easy-drugs-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "easy-drugs",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0a8f5c"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "cm.easydrugs.app"
+    },
+    "android": {
+      "package": "cm.easydrugs.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0a8f5c"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "b6704a55-b043-4ac5-9ea1-511ce7b85bee"
+      }
+    },
+    "owner": "la_koba"
+  }
+}
