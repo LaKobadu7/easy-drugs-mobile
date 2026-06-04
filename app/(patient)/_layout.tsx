@@ -1,6 +1,7 @@
+// app/(patient)/_layout.tsx
 import { Tabs } from 'expo-router';
+import { Text, Platform } from 'react-native';
 import { COLORS } from '@/src/constants/api';
-import { Text } from 'react-native';
 
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
@@ -21,45 +22,30 @@ export default function PatientLayout() {
           height: 65,
           paddingBottom: 10,
           paddingTop: 6,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.08,
+          shadowRadius: 8,
         },
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '700',
         },
+        lazy: true,
+        tabBarHideOnKeyboard: true,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Accueil',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="resultats"
-        options={{
-          title: 'Recherche',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🔍" focused={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="historique"
-        options={{
-          title: 'Historique',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="📋" focused={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profil"
-        options={{
-          title: 'Profil',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{ href: null }}
-      />
+      <Tabs.Screen name="index"       options={{ title: 'Accueil',    tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} /> }} />
+      <Tabs.Screen name="resultats"   options={{ title: 'Recherche',  tabBarIcon: ({ focused }) => <TabIcon emoji="🔍" focused={focused} /> }} />
+      <Tabs.Screen name="comparateur" options={{ title: 'Prix',       tabBarIcon: ({ focused }) => <TabIcon emoji="💰" focused={focused} /> }} />
+      <Tabs.Screen name="carte"       options={{ title: 'Carte',      tabBarIcon: ({ focused }) => <TabIcon emoji="🗺️" focused={focused} /> }} />
+      <Tabs.Screen name="garde"       options={{ title: 'Garde',      tabBarIcon: ({ focused }) => <TabIcon emoji="🌙" focused={focused} /> }} />
+      <Tabs.Screen name="commandes"   options={{ title: 'Commandes',  tabBarIcon: ({ focused }) => <TabIcon emoji="📦" focused={focused} /> }} />
+      <Tabs.Screen name="paiement"    options={{ title: 'Paiement',   tabBarIcon: ({ focused }) => <TabIcon emoji="💳" focused={focused} /> }} />
+      <Tabs.Screen name="historique"  options={{ title: 'Historique', tabBarIcon: ({ focused }) => <TabIcon emoji="📋" focused={focused} /> }} />
+      <Tabs.Screen name="profil"      options={{ title: 'Profil',     tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} /> }} />
+      <Tabs.Screen name="notifications" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -8,6 +8,7 @@ import { COLORS } from '@/src/constants/api';
 import MedicamentService from '@/src/services/medicamentService';
 import apiClient from '@/src/services/client';
 import { RechercheResult } from '@/src/types';
+import FormeBadge from '@/src/components/FormeBadge';
 
 const FORMES = [
   { key: 'Tous',       label: 'Tous',      emoji: '' },
@@ -187,14 +188,7 @@ export default function PatientHome() {
 
                     {/* Médicament */}
                     <Text style={styles.resultMedicamentNom}>{item.medicamentNom}</Text>
-                    <View style={[styles.formeBadge, { backgroundColor: formeStyle.bg }]}>
-                      <Text style={[styles.formeBadgeText, { color: formeStyle.text }]}>
-                        {item.formeGalenique === 'SOLIDE'      ? '💊 Solide' :
-                         item.formeGalenique === 'LIQUIDE'     ? '💧 Liquide' :
-                         item.formeGalenique === 'SEMI_SOLIDE' ? '🧴 Semi-solide' : '💨 Gaz'}
-                        {item.conditionnement ? ` — ${item.conditionnement}` : ''}
-                      </Text>
-                    </View>
+                    <FormeBadge forme={item.formeGalenique} conditionnement={item.conditionnement} />
                     {item.fabricant && (
                       <Text style={styles.fabricant}>Fabricant : {item.fabricant}</Text>
                     )}
@@ -280,7 +274,10 @@ export default function PatientHome() {
             {/* ── ÉTAT VIDE ── */}
             {pharmacies.length === 0 && historique.length === 0 && (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyStateIcon}>💊</Text>
+                <View style={styles.bgIconContainer}>
+  <Text style={styles.bgIcon}>💊</Text>
+  <Text style={styles.bgIconSub}>EASY-DRUGS</Text>
+</View>
                 <Text style={styles.emptyStateTitle}>Trouvez vos médicaments</Text>
                 <Text style={styles.emptyStateText}>
                   Tapez le nom d'un médicament pour trouver les pharmacies disponibles à Sangmélima.
@@ -305,6 +302,7 @@ export default function PatientHome() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container:          { flex: 1, backgroundColor: '#f8fafc' },
@@ -370,4 +368,7 @@ const styles = StyleSheet.create({
   emptyResults:       { alignItems: 'center', paddingTop: 40 },
   emptyIcon:          { fontSize: 40, marginBottom: 12 },
   emptyText:          { fontSize: 14, color: '#64748b', textAlign: 'center' },
+  bgIconContainer: { alignItems: 'center', marginBottom: 20, opacity: 0.15 },
+bgIcon:          { fontSize: 100 },
+bgIconSub:       { fontSize: 24, fontWeight: '900', letterSpacing: 4, color: COLORS.primary },
 });

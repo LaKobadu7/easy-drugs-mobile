@@ -41,14 +41,17 @@ export default function PharmacieDashboard() {
     finally { setIsLoading(false); }
   };
 
-  const toggleGarde = async () => {
-    if (!pharmacieId) return;
-    try {
-      if (garde) await apiClient.put(`/pharmacies/${pharmacieId}/garde/desactiver`);
-      else       await apiClient.put(`/pharmacies/${pharmacieId}/garde/activer`);
-      setGarde(!garde);
-    } catch {}
-  };
+ const toggleGarde = async () => {
+  if (!pharmacieId) return;
+  try {
+    await apiClient.put(`/pharmacies/${pharmacieId}/statut?statut=${garde ? 'OUVERTE' : 'GARDE'}`);
+    setGarde(!garde);
+    Alert.alert('✅ Succès', garde ? 'Mode garde désactivé' : 'Mode garde activé');
+  } catch (e) {
+    console.log('Erreur garde', e);
+    Alert.alert('Erreur', 'Impossible de changer le mode garde');
+  }
+};
 
   return (
     <View style={styles.container}>

@@ -67,10 +67,17 @@ export default function AdminDashboard() {
                 <Text style={styles.actionIcon}>⚖️</Text>
                 <Text style={styles.actionLabel}>Litiges</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.actionCard}>
-                <Text style={styles.actionIcon}>👥</Text>
-                <Text style={styles.actionLabel}>Utilisateurs</Text>
-              </TouchableOpacity>
+            <TouchableOpacity
+  style={styles.actionCard}
+  onPress={() => Alert.alert(
+    '👥 Utilisateurs',
+    `Patients enregistrés dans la base.\n\nPour gérer les utilisateurs, connectez-vous à la base de données Render.`,
+    [{ text: 'OK' }]
+  )}
+>
+  <Text style={styles.actionIcon}>👥</Text>
+  <Text style={styles.actionLabel}>Utilisateurs</Text>
+</TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionCard, { backgroundColor: '#fee2e2' }]}
                 onPress={async () => { await logout(); router.replace('/(auth)/login'); }}

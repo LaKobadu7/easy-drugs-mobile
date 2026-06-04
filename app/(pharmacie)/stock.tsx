@@ -42,21 +42,21 @@ export default function Stock() {
   };
 
   const sauvegarderStock = async () => {
-    if (!pharmacieId || !stockSelectionne) return;
-    try {
-      await apiClient.put(`/stocks/pharmacie/${pharmacieId}`, {
-        medicamentId: stockSelectionne.medicamentId,
-        quantite: parseInt(nouvelleQuantite),
-        prix: parseFloat(nouveauPrix),
-        seuilAlerte: stockSelectionne.seuilAlerte,
-      });
-      setModalVisible(false);
-      chargerStocks();
-      Alert.alert('Succès', 'Stock mis à jour !');
-    } catch {
-      Alert.alert('Erreur', 'Impossible de mettre à jour');
-    }
-  };
+  if (!pharmacieId || !stockSelectionne) return;
+  try {
+    await apiClient.put(`/stocks/pharmacie/${pharmacieId}/medicament/${stockSelectionne.medicamentId}`, {
+      quantite: parseInt(nouvelleQuantite),
+      prix: parseFloat(nouveauPrix),
+      seuilAlerte: stockSelectionne.seuilAlerte,
+    });
+    setModalVisible(false);
+    chargerStocks();
+    Alert.alert('✅ Succès', 'Stock mis à jour !');
+  } catch (e) {
+    console.log('Erreur stock', e);
+    Alert.alert('Erreur', 'Impossible de mettre à jour le stock');
+  }
+};
 
   const getEtatStyle = (etat: string) => {
     if (etat === 'OK')      return { bg: '#dcfce7', text: '#15803d', label: 'OK' };
@@ -239,6 +239,7 @@ export default function Stock() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container:        { flex: 1, backgroundColor: '#f8fafc' },

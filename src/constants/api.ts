@@ -38,3 +38,8 @@ export const COLORS = {
   warning:       '#f59e0b',
   success:       '#0a8f5c',
 };
+
+export const ANIMATION_CONFIG = {
+  duration: 200,
+  useNativeDriver: true,
+};

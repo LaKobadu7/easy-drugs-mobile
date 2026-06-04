@@ -7,6 +7,7 @@ import { useAuthStore } from '@/src/store';
 import { COLORS } from '@/src/constants/api';
 import MedicamentService from '@/src/services/medicamentService';
 import { RechercheResult } from '@/src/types';
+import FormeBadge from '@/src/components/FormeBadge';
 
 const FORMES = ['Toutes', 'SOLIDE', 'LIQUIDE', 'SEMI_SOLIDE', 'GAZ'];
 
@@ -149,6 +150,7 @@ export default function Resultats() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container:    { flex: 1, backgroundColor: COLORS.background },

@@ -79,9 +79,9 @@ export default function AdminLitiges() {
     return l.statut === filtre;
   });
 
-  const nbOuverts   = litiges.filter(l => l.statut === 'OUVERT').length;
-  const nbEnCours   = litiges.filter(l => l.statut === 'EN_COURS').length;
-  const nbResolus   = litiges.filter(l => l.statut === 'RESOLU').length;
+  const nbOuverts = litiges.filter(l => l.statut === 'OUVERT').length;
+  const nbEnCours = litiges.filter(l => l.statut === 'EN_COURS').length;
+  const nbResolus = litiges.filter(l => l.statut === 'RESOLU').length;
 
   return (
     <View style={styles.container}>
@@ -90,7 +90,6 @@ export default function AdminLitiges() {
         <Text style={styles.subtitle}>{litiges.length} litige(s) au total</Text>
       </View>
 
-      {/* Stats */}
       <View style={styles.statsRow}>
         <View style={[styles.statChip, { backgroundColor: '#fff3cd' }]}>
           <Text style={[styles.statNum, { color: '#92400e' }]}>{nbOuverts}</Text>
@@ -106,7 +105,6 @@ export default function AdminLitiges() {
         </View>
       </View>
 
-      {/* Filtres */}
       <View style={styles.filtreRow}>
         {[
           { key: 'TOUS',     label: 'Tous' },
@@ -139,7 +137,13 @@ export default function AdminLitiges() {
           </Text>
         </View>
       ) : (
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.content}
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews={true}
+          scrollEventThrottle={16}
+          decelerationRate="fast"
+        >
           {litigesFiltres.map((l, i) => {
             const s = getStatutStyle(l.statut);
             return (
@@ -150,9 +154,7 @@ export default function AdminLitiges() {
                     <Text style={[styles.statutText, { color: s.text }]}>{s.label}</Text>
                   </View>
                 </View>
-
                 <Text style={styles.description}>{l.description}</Text>
-
                 <View style={styles.cardFooter}>
                   <Text style={styles.date}>
                     📅 {new Date(l.dateOuverture).toLocaleDateString('fr-FR', {
@@ -165,19 +167,12 @@ export default function AdminLitiges() {
                     </Text>
                   )}
                 </View>
-
                 {(l.statut === 'OUVERT' || l.statut === 'EN_COURS') && (
                   <View style={styles.actionsRow}>
-                    <TouchableOpacity
-                      style={styles.resoudreBtn}
-                      onPress={() => resoudre(l.id)}
-                    >
+                    <TouchableOpacity style={styles.resoudreBtn} onPress={() => resoudre(l.id)}>
                       <Text style={styles.resourdreText}>✅ Résoudre</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.rejeterBtn}
-                      onPress={() => rejeter(l.id)}
-                    >
+                    <TouchableOpacity style={styles.rejeterBtn} onPress={() => rejeter(l.id)}>
                       <Text style={styles.rejeterText}>❌ Rejeter</Text>
                     </TouchableOpacity>
                   </View>
@@ -211,7 +206,7 @@ const styles = StyleSheet.create({
   emptyIcon:        { fontSize: 48, marginBottom: 12 },
   emptyTitle:       { fontSize: 18, fontWeight: '800', color: '#1e293b' },
   emptyText:        { fontSize: 13, color: '#64748b', marginTop: 6, textAlign: 'center' },
-  card:             { backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 12, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4 },
+  card:             { backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 12, elevation: 2 },
   cardHeader:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   sujet:            { fontSize: 15, fontWeight: '800', color: '#1e293b', flex: 1, marginRight: 8 },
   statutBadge:      { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
