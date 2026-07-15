@@ -1,374 +1,367 @@
+// app/(patient)/index.tsx
 import { useState, useEffect } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, ActivityIndicator,
+  View, Text, StyleSheet, ScrollView, TextInput,
+  TouchableOpacity, ActivityIndicator, RefreshControl,
 } from 'react-native';
-import { useAuthStore } from '@/src/store';
 import { COLORS } from '@/src/constants/api';
-import MedicamentService from '@/src/services/medicamentService';
+import { useAuthStore } from '@/src/store';
 import apiClient from '@/src/services/client';
-import { RechercheResult } from '@/src/types';
+import MedicamentService from '@/src/services/medicamentService';
 import FormeBadge from '@/src/components/FormeBadge';
 
-const FORMES = [
-  { key: 'Tous',       label: 'Tous',      emoji: '' },
-  { key: 'SOLIDE',     label: 'Solides',   emoji: '💊' },
-  { key: 'LIQUIDE',    label: 'Liquides',  emoji: '💧' },
-  { key: 'SEMI_SOLIDE',label: 'Semi-sol.', emoji: '🧴' },
-  { key: 'GAZ',        label: 'Gaz',       emoji: '💨' },
-];
+type Onglet = 'ACCUEIL' | 'RECHERCHE' | 'HISTORIQUE';
 
-export default function PatientHome() {
-  const { user } = useAuthStore();
-  const [terme, setTerme]               = useState('');
-  const [forme, setForme]               = useState('Tous');
-  const [resultats, setResultats]       = useState<RechercheResult[]>([]);
-  const [pharmacies, setPharmacies]     = useState<any[]>([]);
-  const [historique, setHistorique]     = useState<any[]>([]);
-  const [isLoading, setIsLoading]       = useState(false);
+const FORMES = ['Toutes', 'SOLIDE', 'LIQUIDE', 'SEMI_SOLIDE', 'GAZ'];
+
+export default function Index() {
+  const { user }                          = useAuthStore();
+  const [onglet, setOnglet]               = useState<Onglet>('ACCUEIL');
+  const [pharmacies, setPharmacies]       = useState<any[]>([]);
+  const [isLoading, setIsLoading]         = useState(true);
+  const [refreshing, setRefreshing]       = useState(false);
+
+  // Recherche
+  const [terme, setTerme]                 = useState('');
+  const [forme, setForme]                 = useState('Toutes');
+  const [resultats, setResultats]         = useState<any[]>([]);
+  const [searching, setSearching]         = useState(false);
   const [rechercheFaite, setRechercheFaite] = useState(false);
-  const [error, setError]               = useState('');
-  const prenom = user?.nomComplet?.split(' ')[0] ?? '';
 
-  useEffect(() => {
-    chargerDonnees();
-  }, []);
+  // Historique
+  const [historique, setHistorique]       = useState<any[]>([]);
 
- 
+  useEffect(() => { chargerDonnees(); }, []);
+
   const chargerDonnees = async () => {
-  try {
-    const [pharmRes, histRes] = await Promise.all([
-      apiClient.get('/pharmacies/nearby?lat=3.0167&lon=11.9833'),
-      apiClient.get('/patients/me/historique?taille=5'),
-    ]);
-    // Vérifier que c'est bien un tableau
-    setPharmacies(Array.isArray(pharmRes.data) ? pharmRes.data : []);
-    setHistorique(Array.isArray(histRes.data) ? histRes.data : []);
-  } catch {
-    setPharmacies([]);
-    setHistorique([]);
-  }
-};
+    try {
+      const [pharmRes, histRes] = await Promise.all([
+        apiClient.get('/pharmacies/nearby?lat=3.0167&lon=11.9833'),
+        apiClient.get('/historique/me').catch(() => ({ data: [] })),
+      ]);
+      setPharmacies(Array.isArray(pharmRes.data) ? pharmRes.data : []);
+      setHistorique(Array.isArray(histRes.data) ? histRes.data : []);
+    } catch {}
+    finally { setIsLoading(false); setRefreshing(false); }
+  };
+
+  const onRefresh = () => { setRefreshing(true); chargerDonnees(); };
 
   const handleRecherche = async () => {
     if (!terme.trim()) return;
-    setIsLoading(true);
-    setError('');
+    setSearching(true);
     try {
       const data = await MedicamentService.rechercher({
         terme,
         latitude: 3.0167,
         longitude: 11.9833,
         patientId: user?.utilisateurId,
-        formeGalenique: forme === 'Tous' ? undefined : forme,
+        formeGalenique: forme === 'Toutes' ? undefined : forme,
       });
       setResultats(Array.isArray(data) ? data : []);
       setRechercheFaite(true);
-      chargerDonnees();
-    } catch {
-      setError('Erreur lors de la recherche.');
-    } finally {
-      setIsLoading(false);
-    }
+    } catch {}
+    finally { setSearching(false); }
   };
 
-  const getStatutStyle = (statut: string) => {
-    if (statut === 'OUVERTE') return { bg: '#e8f5e9', text: '#2e7d32' };
-    if (statut === 'GARDE')   return { bg: '#fff8e1', text: '#f57f17' };
-    return { bg: '#ffebee', text: '#c62828' };
-  };
-
-  const getFormeStyle = (forme: string) => {
-    if (forme === 'SOLIDE')      return { bg: '#ede7f6', text: '#4527a0' };
-    if (forme === 'LIQUIDE')     return { bg: '#e3f2fd', text: '#0d47a1' };
-    if (forme === 'SEMI_SOLIDE') return { bg: '#fce4ec', text: '#880e4f' };
-    return { bg: '#e8f5e9', text: '#1b5e20' };
+  const getStatutColor = (statut: string) => {
+    if (statut === 'OUVERTE') return COLORS.primary;
+    if (statut === 'GARDE')   return '#f59e0b';
+    return '#ef4444';
   };
 
   return (
     <View style={styles.container}>
-
-      {/* ── HEADER ── */}
+      {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.bonjour}>Bonjour 👋</Text>
-            <Text style={styles.prenom}>{prenom}</Text>
+            <Text style={styles.greeting}>Bonjour 👋</Text>
+            <Text style={styles.userName}>{user?.nom ?? 'Patient'}</Text>
           </View>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{prenom.charAt(0)}</Text>
+          <View style={styles.appBadge}>
+            <Text style={styles.appBadgeText}>Mebian Hub</Text>
           </View>
         </View>
 
-        {/* Barre de recherche */}
-        <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Rechercher un médicament..."
-            placeholderTextColor="rgba(255,255,255,0.6)"
-            value={terme}
-            onChangeText={setTerme}
-            onSubmitEditing={handleRecherche}
-            returnKeyType="search"
-          />
-          {terme.length > 0 && (
-            <TouchableOpacity onPress={() => { setTerme(''); setResultats([]); setRechercheFaite(false); }}>
-              <Text style={styles.clearBtn}>✕</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity onPress={handleRecherche} style={styles.searchSubmit}>
-            {isLoading
-              ? <ActivityIndicator color={COLORS.primary} size="small" />
-              : <Text style={styles.searchSubmitText}>→</Text>
-            }
-          </TouchableOpacity>
-        </View>
-
-        {/* Filtres formes galéniques */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.formesRow}>
-          {FORMES.map((f) => (
+        {/* Onglets */}
+        <View style={styles.onglets}>
+          {([
+            { key: 'ACCUEIL',    label: '🏠 Accueil' },
+            { key: 'RECHERCHE',  label: '🔍 Recherche' },
+            { key: 'HISTORIQUE', label: '📋 Historique' },
+          ] as { key: Onglet; label: string }[]).map((o) => (
             <TouchableOpacity
-              key={f.key}
-              style={[styles.formeChip, forme === f.key && styles.formeChipActive]}
-              onPress={() => setForme(f.key)}
+              key={o.key}
+              style={[styles.onglet, onglet === o.key && styles.ongletActive]}
+              onPress={() => setOnglet(o.key)}
             >
-              <Text style={[styles.formeText, forme === f.key && styles.formeTextActive]}>
-                {f.emoji} {f.label}
+              <Text style={[styles.ongletText, onglet === o.key && styles.ongletTextActive]}>
+                {o.label}
               </Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
+        </View>
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-
-        {error ? (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>⚠️ {error}</Text>
-          </View>
-        ) : null}
-
-        {/* ── RÉSULTATS DE RECHERCHE ── */}
-        {rechercheFaite ? (
-          <>
-            <Text style={styles.sectionTitle}>
-              {resultats.length} résultat(s) pour "{terme}"
-            </Text>
-            {resultats.length === 0 ? (
-              <View style={styles.emptyResults}>
-                <Text style={styles.emptyIcon}>🔍</Text>
-                <Text style={styles.emptyText}>Aucun médicament trouvé à Sangmélima</Text>
+      {isLoading ? (
+        <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
+      ) : (
+        <>
+          {/* ===== ACCUEIL ===== */}
+          {onglet === 'ACCUEIL' && (
+            <ScrollView
+              style={styles.content}
+              showsVerticalScrollIndicator={false}
+              removeClippedSubviews={true}
+              scrollEventThrottle={16}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+            >
+              {/* Stats rapides */}
+              <View style={styles.statsRow}>
+                <View style={styles.statCard}>
+                  <Text style={styles.statNum}>{pharmacies.length}</Text>
+                  <Text style={styles.statLab}>Pharmacies</Text>
+                </View>
+                <View style={styles.statCard}>
+                  <Text style={styles.statNum}>{pharmacies.filter(p => p.statut === 'OUVERTE').length}</Text>
+                  <Text style={styles.statLab}>Ouvertes</Text>
+                </View>
+                <View style={styles.statCard}>
+                  <Text style={styles.statNum}>{pharmacies.filter(p => p.statut === 'GARDE' || p.estDeGarde).length}</Text>
+                  <Text style={styles.statLab}>De garde</Text>
+                </View>
               </View>
-            ) : (
-              resultats.map((item, i) => {
-                const statutStyle = getStatutStyle(item.pharmacieStatut);
-                const formeStyle  = getFormeStyle(item.formeGalenique);
-                return (
-                  <View key={i} style={styles.resultCard}>
-                    {/* Pharmacie */}
-                    <View style={styles.resultPharmacieRow}>
-                      <View style={styles.pharmacieIconBox}>
-                        <Text style={styles.pharmacieIcon}>🏥</Text>
-                      </View>
-                      <View style={styles.resultPharmacieInfo}>
-                        <Text style={styles.resultPharmacieName}>{item.pharmacieNom}</Text>
-                        <Text style={styles.resultPharmacieAdresse}>
-                          📍 {item.distanceFormatee} · {item.pharmacieAdresse}
-                        </Text>
-                      </View>
-                      <View style={[styles.statutBadge, { backgroundColor: statutStyle.bg }]}>
-                        <Text style={[styles.statutText, { color: statutStyle.text }]}>
-                          {item.pharmacieStatut === 'OUVERTE' ? 'Ouverte' :
-                           item.pharmacieStatut === 'GARDE'   ? 'Garde'   : 'Fermée'}
-                        </Text>
-                      </View>
-                      <Text style={styles.distanceBadge}>{item.distanceFormatee}</Text>
-                    </View>
 
-                    {/* Médicament */}
-                    <Text style={styles.resultMedicamentNom}>{item.medicamentNom}</Text>
-                    <FormeBadge forme={item.formeGalenique} conditionnement={item.conditionnement} />
-                    {item.fabricant && (
-                      <Text style={styles.fabricant}>Fabricant : {item.fabricant}</Text>
-                    )}
-                    <View style={styles.resultFooter}>
-                      <Text style={styles.stockText}>
-                        Stock : <Text style={styles.stockValue}>{item.quantiteDisponible} boîtes</Text>
-                      </Text>
-                      <Text style={styles.prixText}>{item.prix} <Text style={styles.prixUnit}>FCFA</Text></Text>
+              {/* Barre recherche rapide */}
+              <TouchableOpacity style={styles.quickSearch} onPress={() => setOnglet('RECHERCHE')}>
+                <Text style={styles.quickSearchIcon}>🔍</Text>
+                <Text style={styles.quickSearchText}>Rechercher un médicament...</Text>
+              </TouchableOpacity>
+
+              {/* Pharmacies proches */}
+              <Text style={styles.sectionTitle}>PHARMACIES À PROXIMITÉ</Text>
+              {pharmacies.slice(0, 3).map((p, i) => (
+                <View key={i} style={styles.pharmacieCard}>
+                  <View style={styles.pharmacieIconBox}>
+                    <Text style={styles.pharmacieIcon}>🏥</Text>
+                  </View>
+                  <View style={styles.pharmacieInfo}>
+                    <Text style={styles.pharmacieNom}>{p.nom}</Text>
+                    <Text style={styles.pharmacieAdresse}>📍 {p.adresse}</Text>
+                    <Text style={styles.pharmacieDistance}>🚶 {p.distanceFormatee}</Text>
+                  </View>
+                  <View style={[styles.statutDot, { backgroundColor: getStatutColor(p.statut) }]} />
+                </View>
+              ))}
+
+              {/* Accès rapides */}
+              <Text style={styles.sectionTitle}>ACCÈS RAPIDES</Text>
+              <View style={styles.raccourcisGrid}>
+                <TouchableOpacity style={styles.raccourciCard} onPress={() => setOnglet('RECHERCHE')}>
+                  <Text style={styles.raccourciEmoji}>💊</Text>
+                  <Text style={styles.raccourciLabel}>Chercher</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.raccourciCard, { backgroundColor: '#fff3e0' }]}>
+                  <Text style={styles.raccourciEmoji}>🗺️</Text>
+                  <Text style={styles.raccourciLabel}>Carte</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.raccourciCard, { backgroundColor: '#fce4ec' }]}>
+                  <Text style={styles.raccourciEmoji}>📦</Text>
+                  <Text style={styles.raccourciLabel}>Commandes</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.raccourciCard, { backgroundColor: '#e8f5e9' }]}>
+                  <Text style={styles.raccourciEmoji}>💰</Text>
+                  <Text style={styles.raccourciLabel}>Comparer</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          )}
+
+          {/* ===== RECHERCHE ===== */}
+          {onglet === 'RECHERCHE' && (
+            <>
+              {/* Barre de recherche */}
+              <View style={styles.searchContainer}>
+                <View style={styles.searchBox}>
+                  <TextInput
+                    style={styles.searchInput}
+                    placeholder="Nom du médicament..."
+                    placeholderTextColor="#94a3b8"
+                    value={terme}
+                    onChangeText={setTerme}
+                    onSubmitEditing={handleRecherche}
+                    returnKeyType="search"
+                    autoFocus
+                  />
+                  {terme.length > 0 && (
+                    <TouchableOpacity onPress={() => { setTerme(''); setResultats([]); setRechercheFaite(false); }}>
+                      <Text style={styles.clearBtn}>✕</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <TouchableOpacity style={styles.searchBtn} onPress={handleRecherche} disabled={searching}>
+                  {searching
+                    ? <ActivityIndicator color="#fff" size="small" />
+                    : <Text style={styles.searchBtnText}>Chercher</Text>
+                  }
+                </TouchableOpacity>
+              </View>
+
+              {/* Filtres formes */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.formesRow}>
+                {FORMES.map((f) => (
+                  <TouchableOpacity
+                    key={f}
+                    style={[styles.formeChip, forme === f && styles.formeChipActive]}
+                    onPress={() => setForme(f)}
+                  >
+                    <Text style={[styles.formeText, forme === f && styles.formeTextActive]}>
+                      {f === 'Toutes' ? 'Toutes' :
+                       f === 'SOLIDE' ? '💊 Solide' :
+                       f === 'LIQUIDE' ? '💧 Liquide' :
+                       f === 'SEMI_SOLIDE' ? '🧴 Semi-solide' : '💨 Gaz'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
+              <ScrollView style={styles.content} showsVerticalScrollIndicator={false} removeClippedSubviews={true} scrollEventThrottle={16}>
+                {rechercheFaite && (
+                  <Text style={styles.resultCount}>
+                    {resultats.length > 0 ? `${resultats.length} résultat(s) pour "${terme}"` : `Aucun résultat pour "${terme}"`}
+                  </Text>
+                )}
+
+                {resultats.map((item, i) => (
+                  <View key={i} style={styles.resultCard}>
+                    <View style={styles.resultHeader}>
+                      <Text style={styles.medicamentNom}>💊 {item.medicamentNom}</Text>
+                      <Text style={styles.prix}>{item.prix} F</Text>
                     </View>
-                    <View style={styles.resultActions}>
-                      <TouchableOpacity style={styles.actionBtn}>
-                        <Text style={styles.actionBtnText}>📍 Localiser</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={styles.actionBtn}>
-                        <Text style={styles.actionBtnText}>📞 Appeler</Text>
-                      </TouchableOpacity>
+                    <FormeBadge forme={item.formeGalenique} conditionnement={item.conditionnement} size="sm" />
+                    <Text style={styles.pharmacieNom}>🏥 {item.pharmacieNom}</Text>
+                    <Text style={styles.pharmacieAdresse}>📍 {item.pharmacieAdresse}</Text>
+                    <View style={styles.resultFooter}>
+                      <Text style={styles.distance}>🚶 {item.distanceFormatee}</Text>
+                      <Text style={styles.stock}>Stock: {item.quantiteDisponible}</Text>
                     </View>
                   </View>
-                );
-              })
-            )}
-          </>
-        ) : (
-          <>
-            {/* ── PHARMACIES PROCHES ── */}
-            {pharmacies.length > 0 && (
-              <>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>Pharmacies proches</Text>
-                  <TouchableOpacity>
-                    <Text style={styles.voirTout}>Voir tout</Text>
-                  </TouchableOpacity>
-                </View>
-                {pharmacies.map((p, i) => {
-                  const s = getStatutStyle(p.statut);
-                  return (
-                    <View key={i} style={styles.pharmacieCard}>
-                      <View style={styles.pharmacieIconBox}>
-                        <Text style={styles.pharmacieIcon}>🏥</Text>
-                      </View>
-                      <View style={styles.pharmacieCardInfo}>
-                        <Text style={styles.pharmacieCardNom}>{p.nom}</Text>
-                        <Text style={styles.pharmacieCardAdresse}>
-                          📍 {p.distanceFormatee} · {p.adresse}
-                        </Text>
-                      </View>
-                      <View style={[styles.statutBadge, { backgroundColor: s.bg }]}>
-                        <Text style={[styles.statutText, { color: s.text }]}>
-                          {p.statut === 'OUVERTE' ? 'Ouverte' :
-                           p.statut === 'GARDE'   ? 'Garde'   : 'Fermée'}
-                        </Text>
-                      </View>
-                    </View>
-                  );
-                })}
-              </>
-            )}
+                ))}
 
-            {/* ── RECHERCHES RÉCENTES ── */}
-            {historique.length > 0 && (
-              <>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>Récemment recherchés</Text>
-                  <TouchableOpacity>
-                    <Text style={styles.voirTout}>Tout voir</Text>
-                  </TouchableOpacity>
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  {historique.map((h, i) => (
-                    <TouchableOpacity
-                      key={i}
-                      style={styles.historiqueChip}
-                      onPress={() => { setTerme(h.terme); }}
-                    >
-                      <Text style={styles.historiqueIcon}>🔍</Text>
-                      <Text style={styles.historiqueTerme}>{h.terme}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </>
-            )}
+                {!rechercheFaite && (
+                  <View style={styles.emptyState}>
+                    <Text style={styles.emptyIcon}>🔍</Text>
+                    <Text style={styles.emptyTitle}>Recherche avancée</Text>
+                    <Text style={styles.emptyText}>Filtrez par forme galénique pour affiner vos résultats.</Text>
+                  </View>
+                )}
+                <View style={{ height: 20 }} />
+              </ScrollView>
+            </>
+          )}
 
-            {/* ── ÉTAT VIDE ── */}
-            {pharmacies.length === 0 && historique.length === 0 && (
-              <View style={styles.emptyState}>
-                <View style={styles.bgIconContainer}>
-  <Text style={styles.bgIcon}>💊</Text>
-  <Text style={styles.bgIconSub}>EASY-DRUGS</Text>
-</View>
-                <Text style={styles.emptyStateTitle}>Trouvez vos médicaments</Text>
-                <Text style={styles.emptyStateText}>
-                  Tapez le nom d'un médicament pour trouver les pharmacies disponibles à Sangmélima.
-                </Text>
-                <View style={styles.suggestionsRow}>
-                  {['Paracétamol', 'Quinine', 'Artémether', 'Amoxicilline'].map((s) => (
-                    <TouchableOpacity
-                      key={s}
-                      style={styles.suggestionChip}
-                      onPress={() => setTerme(s)}
-                    >
-                      <Text style={styles.suggestionText}>{s}</Text>
-                    </TouchableOpacity>
-                  ))}
+          {/* ===== HISTORIQUE ===== */}
+          {onglet === 'HISTORIQUE' && (
+            <ScrollView
+              style={styles.content}
+              showsVerticalScrollIndicator={false}
+              removeClippedSubviews={true}
+              scrollEventThrottle={16}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+            >
+              {historique.length === 0 ? (
+                <View style={styles.emptyState}>
+                  <Text style={styles.emptyIcon}>📋</Text>
+                  <Text style={styles.emptyTitle}>Aucun historique</Text>
+                  <Text style={styles.emptyText}>Vos recherches précédentes apparaîtront ici.</Text>
                 </View>
-              </View>
-            )}
-          </>
-        )}
-        <View style={{ height: 30 }} />
-      </ScrollView>
+              ) : historique.map((h, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.histCard}
+                  onPress={() => { setTerme(h.terme); setOnglet('RECHERCHE'); handleRecherche(); }}
+                >
+                  <Text style={styles.histEmoji}>🕐</Text>
+                  <View style={styles.histInfo}>
+                    <Text style={styles.histTerme}>{h.terme}</Text>
+                    <Text style={styles.histDate}>{new Date(h.dateRecherche).toLocaleDateString('fr-FR')}</Text>
+                  </View>
+                  <Text style={styles.histArrow}>→</Text>
+                </TouchableOpacity>
+              ))}
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          )}
+        </>
+      )}
     </View>
   );
 }
 
-
 const styles = StyleSheet.create({
-  container:          { flex: 1, backgroundColor: '#f8fafc' },
-  header:             { backgroundColor: COLORS.primary, paddingTop: 50, paddingBottom: 16, paddingHorizontal: 16 },
-  headerTop:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  bonjour:            { fontSize: 14, color: 'rgba(255,255,255,0.8)' },
-  prenom:             { fontSize: 24, fontWeight: '800', color: '#fff' },
-  avatar:             { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.25)', justifyContent: 'center', alignItems: 'center' },
-  avatarText:         { fontSize: 18, fontWeight: '800', color: '#fff' },
-  searchBox:          { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 14, paddingHorizontal: 14, marginBottom: 12 },
-  searchIcon:         { fontSize: 16, marginRight: 8 },
-  searchInput:        { flex: 1, paddingVertical: 13, fontSize: 14, color: '#fff' },
-  clearBtn:           { color: 'rgba(255,255,255,0.7)', fontSize: 16, padding: 4 },
-  searchSubmit:       { backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 8, padding: 8, marginLeft: 6 },
-  searchSubmitText:   { color: '#fff', fontSize: 16, fontWeight: '800' },
-  formesRow:          { marginBottom: 4 },
-  formeChip:          { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', marginRight: 8 },
-  formeChipActive:    { backgroundColor: '#fff' },
-  formeText:          { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
-  formeTextActive:    { color: COLORS.primary },
-  content:            { flex: 1, padding: 16 },
-  errorBox:           { backgroundColor: '#fee2e2', borderRadius: 10, padding: 12, marginBottom: 12 },
-  errorText:          { fontSize: 13, color: '#c62828' },
-  sectionHeader:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, marginTop: 8 },
-  sectionTitle:       { fontSize: 15, fontWeight: '800', color: '#1e293b', marginBottom: 10, marginTop: 8 },
-  voirTout:           { fontSize: 13, color: COLORS.primary, fontWeight: '700' },
-  pharmacieCard:      { backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'center', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4 },
-  pharmacieIconBox:   { width: 44, height: 44, borderRadius: 12, backgroundColor: '#f0fdf4', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  pharmacieIcon:      { fontSize: 22 },
-  pharmacieCardInfo:  { flex: 1 },
-  pharmacieCardNom:   { fontSize: 14, fontWeight: '800', color: '#1e293b' },
-  pharmacieCardAdresse:{ fontSize: 12, color: '#64748b', marginTop: 2 },
-  statutBadge:        { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
-  statutText:         { fontSize: 11, fontWeight: '700' },
-  historiqueChip:     { backgroundColor: '#fff', borderRadius: 14, padding: 12, marginRight: 10, alignItems: 'center', minWidth: 90, elevation: 1 },
-  historiqueIcon:     { fontSize: 20, marginBottom: 4 },
-  historiqueTerme:    { fontSize: 11, fontWeight: '700', color: '#1e293b', textAlign: 'center' },
-  emptyState:         { alignItems: 'center', paddingTop: 40, paddingHorizontal: 20 },
-  emptyStateIcon:     { fontSize: 56, marginBottom: 16 },
-  emptyStateTitle:    { fontSize: 20, fontWeight: '800', color: '#1e293b', marginBottom: 8 },
-  emptyStateText:     { fontSize: 14, color: '#64748b', textAlign: 'center', lineHeight: 20, marginBottom: 20 },
-  suggestionsRow:     { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  suggestionChip:     { backgroundColor: '#fff', borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
-  suggestionText:     { color: COLORS.primary, fontSize: 12, fontWeight: '700' },
-  resultCard:         { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 14, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 },
-  resultPharmacieRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
-  resultPharmacieInfo:{ flex: 1, marginLeft: 10 },
-  resultPharmacieName:{ fontSize: 13, fontWeight: '800', color: '#1e293b' },
-  resultPharmacieAdresse: { fontSize: 11, color: '#64748b', marginTop: 1 },
-  distanceBadge:      { fontSize: 13, fontWeight: '800', color: COLORS.primary, marginLeft: 8 },
-  resultMedicamentNom:{ fontSize: 17, fontWeight: '800', color: '#1e293b', marginBottom: 6 },
-  formeBadge:         { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, marginBottom: 6 },
-  formeBadgeText:     { fontSize: 12, fontWeight: '700' },
-  fabricant:          { fontSize: 12, color: '#64748b', marginBottom: 2 },
-  resultFooter:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#f1f5f9' },
-  stockText:          { fontSize: 13, color: '#64748b' },
-  stockValue:         { color: COLORS.primary, fontWeight: '800' },
-  prixText:           { fontSize: 20, fontWeight: '800', color: COLORS.primary },
-  prixUnit:           { fontSize: 13, fontWeight: '600' },
-  resultActions:      { flexDirection: 'row', gap: 10, marginTop: 12 },
-  actionBtn:          { flex: 1, backgroundColor: '#f8fafc', borderRadius: 10, paddingVertical: 10, alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0' },
-  actionBtnText:      { fontSize: 13, fontWeight: '700', color: '#1e293b' },
-  emptyResults:       { alignItems: 'center', paddingTop: 40 },
-  emptyIcon:          { fontSize: 40, marginBottom: 12 },
-  emptyText:          { fontSize: 14, color: '#64748b', textAlign: 'center' },
-  bgIconContainer: { alignItems: 'center', marginBottom: 20, opacity: 0.15 },
-bgIcon:          { fontSize: 100 },
-bgIconSub:       { fontSize: 24, fontWeight: '900', letterSpacing: 4, color: COLORS.primary },
+  container:        { flex: 1, backgroundColor: '#f8fafc' },
+  header:           { backgroundColor: COLORS.primary, paddingTop: 50, paddingBottom: 12, paddingHorizontal: 16 },
+  headerTop:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  greeting:         { fontSize: 13, color: 'rgba(255,255,255,0.8)', fontWeight: '600' },
+  userName:         { fontSize: 20, fontWeight: '900', color: '#fff' },
+  appBadge:         { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+  appBadgeText:     { color: '#fff', fontSize: 12, fontWeight: '800' },
+  onglets:          { flexDirection: 'row', gap: 8 },
+  onglet:           { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)' },
+  ongletActive:     { backgroundColor: '#fff' },
+  ongletText:       { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.8)' },
+  ongletTextActive: { color: COLORS.primary },
+  content:          { flex: 1, paddingHorizontal: 12 },
+  statsRow:         { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 12 },
+  statCard:         { flex: 1, backgroundColor: '#fff', borderRadius: 14, padding: 14, alignItems: 'center', elevation: 2 },
+  statNum:          { fontSize: 24, fontWeight: '900', color: COLORS.primary },
+  statLab:          { fontSize: 10, fontWeight: '700', color: '#64748b', marginTop: 2 },
+  quickSearch:      { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 16, elevation: 2, gap: 10 },
+  quickSearchIcon:  { fontSize: 18 },
+  quickSearchText:  { fontSize: 14, color: '#94a3b8', fontWeight: '600' },
+  sectionTitle:     { fontSize: 11, fontWeight: '800', color: '#64748b', letterSpacing: 0.8, marginBottom: 10, marginTop: 4 },
+  pharmacieCard:    { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 12, marginBottom: 8, elevation: 2 },
+  pharmacieIconBox: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#f0fdf4', justifyContent: 'center', alignItems: 'center', marginRight: 10 },
+  pharmacieIcon:    { fontSize: 20 },
+  pharmacieInfo:    { flex: 1 },
+  pharmacieNom:     { fontSize: 14, fontWeight: '800', color: '#1e293b' },
+  pharmacieAdresse: { fontSize: 11, color: '#64748b', marginTop: 1 },
+  pharmacieDistance:{ fontSize: 11, color: COLORS.primary, fontWeight: '700', marginTop: 1 },
+  statutDot:        { width: 10, height: 10, borderRadius: 5 },
+  raccourcisGrid:   { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  raccourciCard:    { width: '47%', backgroundColor: '#e8f4ff', borderRadius: 14, padding: 16, alignItems: 'center', elevation: 1 },
+  raccourciEmoji:   { fontSize: 28, marginBottom: 6 },
+  raccourciLabel:   { fontSize: 12, fontWeight: '800', color: '#1e293b' },
+  searchContainer:  { flexDirection: 'row', gap: 8, padding: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
+  searchBox:        { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#f8fafc', borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: '#e2e8f0' },
+  searchInput:      { flex: 1, paddingVertical: 11, fontSize: 14, color: '#1e293b' },
+  clearBtn:         { color: '#94a3b8', fontSize: 16, padding: 4 },
+  searchBtn:        { backgroundColor: COLORS.primary, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center', elevation: 2 },
+  searchBtnText:    { color: '#fff', fontSize: 13, fontWeight: '800' },
+  formesRow:        { backgroundColor: '#fff', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
+  formeChip:        { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#e2e8f0', marginRight: 8 },
+  formeChipActive:  { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  formeText:        { fontSize: 12, fontWeight: '600', color: '#64748b' },
+  formeTextActive:  { color: '#fff' },
+  resultCount:      { fontSize: 13, color: '#64748b', marginVertical: 10, fontWeight: '600' },
+  resultCard:       { backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 10, elevation: 2 },
+  resultHeader:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  medicamentNom:    { fontSize: 15, fontWeight: '800', color: '#1e293b', flex: 1 },
+  prix:             { fontSize: 15, fontWeight: '800', color: COLORS.primary },
+  resultFooter:     { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#f1f5f9', paddingTop: 8, marginTop: 8 },
+  distance:         { fontSize: 12, color: COLORS.primary, fontWeight: '600' },
+  stock:            { fontSize: 12, color: '#64748b' },
+  emptyState:       { alignItems: 'center', paddingTop: 60 },
+  emptyIcon:        { fontSize: 50, marginBottom: 16 },
+  emptyTitle:       { fontSize: 18, fontWeight: '800', color: '#1e293b', marginBottom: 8 },
+  emptyText:        { fontSize: 14, color: '#64748b', textAlign: 'center', lineHeight: 20 },
+  histCard:         { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 8, elevation: 2 },
+  histEmoji:        { fontSize: 20, marginRight: 12 },
+  histInfo:         { flex: 1 },
+  histTerme:        { fontSize: 14, fontWeight: '800', color: '#1e293b' },
+  histDate:         { fontSize: 11, color: '#94a3b8', marginTop: 2 },
+  histArrow:        { fontSize: 16, color: '#94a3b8', fontWeight: '700' },
 });

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "EASY-DRUGS",
-    "slug": "easy-drugs-mobile",
+    "name": "Mebian Hub",
+    "slug": "mebian-hub",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "easy-drugs",
@@ -15,7 +15,7 @@
       "bundleIdentifier": "cm.easydrugs.app"
     },
     "android": {
-      "package": "cm.easydrugs.app",
+      "package": "cm.mebianhub.app",
       "adaptiveIcon": {
         "backgroundColor": "#0a8f5c"
       }

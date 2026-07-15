@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
   distance: { fontSize: 12, color: COLORS.primary, fontWeight: '700' },
   mapsLink: { fontSize: 12, color: '#64748b', fontWeight: '600' },
 });
-ENDOFFILE
 
-cp /tmp/carte_clean.tsx ~/easy-drugs-mobile/app/\(patient\)/carte.tsx
-echo "✓"
+
+
