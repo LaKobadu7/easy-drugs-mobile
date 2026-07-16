@@ -57,7 +57,7 @@ export default function PharmacieDashboard() {
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.appName}>💊 EASY-DRUGS</Text>
+          <Text style={styles.appName}>💊 MEBIANG-HUB</Text>
           <Text style={styles.name}>{user?.nomComplet}</Text>
           <Text style={styles.role}>Pharmacie</Text>
         </View>

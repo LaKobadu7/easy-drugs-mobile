@@ -1,5 +1,5 @@
 // app/(auth)/register.tsx
-// Écran d'inscription en 3 étapes — EASY-DRUGS
+// Écran d'inscription en 3 étapes — MEBIANG-HUB
 
 import { useState } from 'react';
 import {
@@ -119,7 +119,7 @@ export default function RegisterScreen() {
           <View style={styles.logoContainer}>
             <Ionicons name="medical" size={32} color={COLORS.white} />
           </View>
-          <Text style={styles.appName}>EASY-DRUGS</Text>
+          <Text style={styles.appName}>MEBIANG-HUB</Text>
           <Text style={styles.tagline}>Créez votre compte en 3 étapes</Text>
         </View>
 
@@ -190,7 +190,7 @@ export default function RegisterScreen() {
                   <Text style={styles.consentLink}>conditions d'utilisation</Text>
                   {' '}et la{' '}
                   <Text style={styles.consentLink}>politique de confidentialité</Text>
-                  {' '}(RGPD-like) de EASY-DRUGS.
+                  {' '}(RGPD-like) de MEBIANG-HUB.
                 </Text>
               </TouchableOpacity>
 

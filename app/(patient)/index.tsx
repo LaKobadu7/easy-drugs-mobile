@@ -80,7 +80,7 @@ export default function Index() {
             <Text style={styles.userName}>{user?.nom ?? 'Patient'}</Text>
           </View>
           <View style={styles.appBadge}>
-            <Text style={styles.appBadgeText}>Mebian Hub</Text>
+            <Text style={styles.appBadgeText}>MEBIANG-HUB</Text>
           </View>
         </View>
 

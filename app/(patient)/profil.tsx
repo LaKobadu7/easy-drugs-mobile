@@ -67,7 +67,7 @@ export default function Profil() {
         <View style={styles.rgpdCard}>
           <Text style={styles.rgpdTitle}>🔒 Vos données sont protégées</Text>
           <Text style={styles.rgpdText}>
-            EASY-DRUGS respecte votre vie privée. Vos données de recherche et de localisation sont utilisées uniquement pour vous trouver des médicaments proches.
+            MEBIANG-HUB respecte votre vie privée. Vos données de recherche et de localisation sont utilisées uniquement pour vous trouver des médicaments proches.
           </Text>
         </View>
         

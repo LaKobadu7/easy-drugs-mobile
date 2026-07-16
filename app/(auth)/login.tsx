@@ -49,7 +49,7 @@ export default function LoginScreen() {
           <View style={styles.logoBox}>
             <Text style={styles.logoEmoji}>💊</Text>
           </View>
-          <Text style={styles.appName}>EASY-DRUGS</Text>
+          <Text style={styles.appName}>MEBIANG-HUB</Text>
           <Text style={styles.tagline}>Vos médicaments, à portée de main</Text>
           <Text style={styles.location}>📍 Sangmélima · Cameroun</Text>
         </View>

@@ -27,7 +27,7 @@ export default function AdminDashboard() {
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.appName}>🛡️ EASY-DRUGS Admin</Text>
+          <Text style={styles.appName}>🛡️ MEBIANG-HUB Admin</Text>
           <Text style={styles.name}>{user?.nomComplet}</Text>
           <Text style={styles.role}>Administrateur</Text>
         </View>

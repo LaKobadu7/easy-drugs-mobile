@@ -1,5 +1,5 @@
 // src/store/authStore.ts
-// Gestion de l'état d'authentification — EASY-DRUGS
+// Gestion de l'état d'authentification — MEBIANG-HUB
 
 import { create } from 'zustand';
 import AuthService from '@/src/services/authService';

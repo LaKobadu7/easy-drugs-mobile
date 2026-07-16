@@ -1,5 +1,5 @@
 // src/types/index.ts
-// Tous les types TypeScript de l'application EASY-DRUGS
+// Tous les types TypeScript de l'application MEBIANG-HUB
 
 // ── Auth ─────────────────────────────────────────────────────────
 export interface LoginRequest {

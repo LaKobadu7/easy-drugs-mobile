@@ -1,5 +1,5 @@
 // src/services/medicamentService.ts
-// Service médicaments EASY-DRUGS
+// Service médicaments MEBIANG-HUB
 
 import apiClient from './client';
 import { ENDPOINTS } from '@/src/constants/api';
